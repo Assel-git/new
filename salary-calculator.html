@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расчёт зарплаты — НК РК 2024</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --border: #e2e6ea;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --text: #1e293b;
+    --muted: #64748b;
+    --radius: 10px;
+    --shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  h1 { font-size: 1.6rem; font-weight: 700; }
+  h2 { font-size: 1.05rem; font-weight: 600; }
+
+  .page-header {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .page-header .sub {
+    font-size: .85rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: background .15s, box-shadow .15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-danger { background: #fff; color: var(--danger); border-color: #fca5a5; }
+  .btn-danger:hover { background: #fef2f2; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Info cards */
+  .info-bar {
+    max-width: 1100px;
+    margin: 0 auto 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+  }
+  .info-card .label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .info-card .value { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+
+  /* Main card */
+  .card {
+    max-width: 1100px;
+    margin: 0 auto 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Form */
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: .8rem; color: var(--muted); font-weight: 500; }
+  .form-group input, .form-group select {
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: .9rem;
+    color: var(--text);
+    background: #fff;
+    transition: border-color .15s;
+    width: 100%;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .form-actions {
+    padding: 12px 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .875rem;
+  }
+  thead th {
+    background: #f8fafc;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:hover { background: #f8fafc; }
+  tbody tr:last-child { border-bottom: none; }
+  td {
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.name { font-weight: 500; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+  }
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-green { background: #dcfce7; color: var(--success); }
+
+  td .icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: color .15s, background .15s;
+  }
+  td .icon-btn:hover { color: var(--danger); background: #fef2f2; }
+
+  /* Totals */
+  .totals-row {
+    background: #f8fafc;
+    font-weight: 700;
+  }
+  .totals-row td { border-top: 2px solid var(--border); }
+
+  /* Summary section */
+  .summary {
+    max-width: 1100px;
+    margin: 0 auto 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .summary-card .sc-label {
+    font-size: .78rem;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .summary-card .sc-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .summary-card.accent { border-color: var(--accent); background: var(--accent-light); }
+  .summary-card.accent .sc-value { color: var(--accent); }
+  .summary-card.green { border-color: #86efac; background: #f0fdf4; }
+  .summary-card.green .sc-value { color: var(--success); }
+
+  /* Tooltip legend */
+  .legend {
+    max-width: 1100px;
+    margin: 0 auto 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    box-shadow: var(--shadow);
+  }
+  .legend h2 { margin-bottom: 10px; font-size: .95rem; }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 6px 24px;
+    font-size: .8rem;
+    color: var(--muted);
+  }
+  .legend-item strong { color: var(--text); }
+
+  .empty-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.3rem; }
+    .form-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>Расчёт заработной платы</h1>
+    <div class="sub">Налоги по НК РК — ставки 2024 года &nbsp;|&nbsp; МЗП: 85 000 ₸ &nbsp;|&nbsp; МРП: 3 692 ₸</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-success" onclick="exportExcel()">⬇ Экспорт Excel</button>
+    <button class="btn btn-danger" onclick="resetData()">✕ Сбросить данные</button>
+  </div>
+</div>
+
+<!-- Итоговые плашки -->
+<div class="summary" id="summaryCards">
+  <div class="summary-card">
+    <div class="sc-label">Сотрудников</div>
+    <div class="sc-value" id="sc-count">0</div>
+  </div>
+  <div class="summary-card">
+    <div class="sc-label">Начислено (брутто), итого</div>
+    <div class="sc-value" id="sc-gross">0 ₸</div>
+  </div>
+  <div class="summary-card green">
+    <div class="sc-label">К выплате (нетто), итого</div>
+    <div class="sc-value" id="sc-net">0 ₸</div>
+  </div>
+  <div class="summary-card accent">
+    <div class="sc-label">Налоги и взносы (работодатель + сотрудник)</div>
+    <div class="sc-value" id="sc-taxes">0 ₸</div>
+  </div>
+</div>
+
+<!-- Форма добавления -->
+<div class="card">
+  <div class="card-header">
+    <h2 id="form-title">➕ Добавить сотрудника</h2>
+  </div>
+  <div class="form-row">
+    <div class="form-group" style="grid-column: span 2">
+      <label>ФИО сотрудника</label>
+      <input type="text" id="f-name" placeholder="Иванов Иван Иванович">
+    </div>
+    <div class="form-group">
+      <label>Должность</label>
+      <input type="text" id="f-position" placeholder="Бухгалтер">
+    </div>
+    <div class="form-group">
+      <label>Оклад (брутто), ₸</label>
+      <input type="number" id="f-salary" placeholder="200 000" min="0">
+    </div>
+    <div class="form-group">
+      <label>Период</label>
+      <input type="month" id="f-period" value="2024-06">
+    </div>
+    <div class="form-group">
+      <label>Резидент РК</label>
+      <select id="f-resident">
+        <option value="1">Да (ставка ИПН 10%)</option>
+        <option value="0">Нет (ставка ИПН 20%)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Инвалидность / льготы</label>
+      <select id="f-benefit">
+        <option value="0">Нет</option>
+        <option value="1">Есть (доп. вычет 882 МРП)</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" onclick="addOrUpdate()">Сохранить</button>
+    <button class="btn btn-outline" onclick="cancelEdit()">Отмена</button>
+  </div>
+</div>
+
+<!-- Таблица -->
+<div class="card">
+  <div class="card-header">
+    <h2>Расчётная ведомость</h2>
+    <span class="badge badge-blue" id="period-label">Июнь 2024</span>
+  </div>
+  <div class="table-wrap">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>ФИО</th>
+          <th>Должность</th>
+          <th>Период</th>
+          <th>Оклад (брутто)</th>
+          <th title="Обязательные пенсионные взносы 10%">ОПВ 10%</th>
+          <th title="Взносы работника на ОСМС 2%">ВОСМС 2%</th>
+          <th title="Вычет 1 МРП = 3 692 ₸">Вычет ИПН</th>
+          <th title="Индивидуальный подоходный налог 10%">ИПН 10%</th>
+          <th title="К выплате: брутто − ОПВ − ВОСМС − ИПН">На руки</th>
+          <th title="Социальные отчисления работодателя 3.5%">СО 3.5%</th>
+          <th title="Социальный налог работодателя">СН</th>
+          <th title="Взносы работодателя на ОСМС 3%">ОСМС р-ль 3%</th>
+          <th title="Итого расходы работодателя">Расход р-ля</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+      <tfoot id="tfoot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- Легенда формул -->
+<div class="legend">
+  <h2>Формулы расчёта (НК РК, 2024)</h2>
+  <div class="legend-grid">
+    <div class="legend-item"><strong>ОПВ</strong> = 10% × Оклад (макс. 50 МЗП = 4 250 000 ₸)</div>
+    <div class="legend-item"><strong>ВОСМС (работник)</strong> = 2% × Оклад</div>
+    <div class="legend-item"><strong>Вычет ИПН</strong> = 1 МРП (3 692 ₸) + ОПВ + ВОСМС [+ льготный вычет]</div>
+    <div class="legend-item"><strong>ИПН</strong> = 10% × (Оклад − вычеты), мин. 0; нерезидент — 20%</div>
+    <div class="legend-item"><strong>На руки</strong> = Оклад − ОПВ − ВОСМС − ИПН</div>
+    <div class="legend-item"><strong>СО</strong> = 3.5% × (Оклад − ОПВ), мин. 1 МРП</div>
+    <div class="legend-item"><strong>ОСМС (работодатель)</strong> = 3% × Оклад</div>
+    <div class="legend-item"><strong>СН</strong> = 9.5% × (Оклад − ОПВ) − СО, мин. 1 МРП</div>
+    <div class="legend-item"><strong>Расход работодателя</strong> = Оклад + СО + СН + ОСМС (р-ль)</div>
+  </div>
+</div>
+
+<script>
+// ─── Константы НК РК 2024 ───────────────────────────────────────────────────
+const MZP  = 85000;   // Минимальная зарплата
+const MRP  = 3692;    // Месячный расчётный показатель
+const OPV_RATE      = 0.10;
+const VOSMS_RATE    = 0.02;
+const IPN_RATE      = 0.10;
+const IPN_RATE_NR   = 0.20; // нерезидент
+const SO_RATE       = 0.035;
+const SN_RATE       = 0.095;
+const OSMS_EMP_RATE = 0.03;
+const OPV_MAX       = 50 * MZP; // 4 250 000
+const BENEFIT_DEDUCTION = 882 * MRP; // льготный вычет инвалидам
+
+let employees = [];
+let editId = null;
+
+// ─── Налоговые формулы ───────────────────────────────────────────────────────
+function calc(gross, resident, benefit) {
+  const r    = Number(resident);
+  const b    = Number(benefit);
+
+  const opv  = Math.min(gross * OPV_RATE, OPV_MAX);
+  const vosms = gross * VOSMS_RATE;
+
+  // Вычеты для ИПН
+  let deductions = opv + vosms + MRP;
+  if (b) deductions += BENEFIT_DEDUCTION;
+  const ipnBase = Math.max(0, gross - deductions);
+  const ipnRate = r ? IPN_RATE : IPN_RATE_NR;
+  const ipn     = ipnBase * ipnRate;
+
+  const net = gross - opv - vosms - ipn;
+
+  // Работодатель
+  const soBase = Math.max(0, gross - opv);
+  const so     = Math.max(soBase * SO_RATE, MRP);
+  const sn     = Math.max(soBase * SN_RATE - so, MRP);
+  const osmsEmp = gross * OSMS_EMP_RATE;
+  const totalEmployerCost = gross + so + sn + osmsEmp;
+
+  return { opv, vosms, ipnBase, ipn, net, so, sn, osmsEmp, totalEmployerCost };
+}
+
+// ─── Форматирование ──────────────────────────────────────────────────────────
+function fmt(n) {
+  return Math.round(n).toLocaleString('ru-RU') + ' ₸';
+}
+function fmtPeriod(str) {
+  if (!str) return '';
+  const [y, m] = str.split('-');
+  const months = ['Январь','Февраль','Март','Апрель','Май','Июнь',
+                  'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  return (months[+m - 1] || m) + ' ' + y;
+}
+
+// ─── Рендер таблицы ──────────────────────────────────────────────────────────
+function render() {
+  const tbody = document.getElementById('tbody');
+  const tfoot = document.getElementById('tfoot');
+
+  if (employees.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="15" class="empty-state">Нет данных. Добавьте сотрудника.</td></tr>`;
+    tfoot.innerHTML = '';
+    updateSummary([]);
+    return;
+  }
+
+  let totals = { gross:0, opv:0, vosms:0, ipn:0, net:0, so:0, sn:0, osmsEmp:0, totalEmployerCost:0 };
+
+  tbody.innerHTML = employees.map((e, i) => {
+    const c = calc(e.salary, e.resident, e.benefit);
+    Object.keys(totals).forEach(k => {
+      if (k === 'gross') totals.gross += e.salary;
+      else totals[k] += c[k];
+    });
+    const isEdit = editId === e.id;
+    return `<tr style="${isEdit ? 'background:#eff6ff' : ''}">
+      <td>${i+1}</td>
+      <td class="name">${e.name}</td>
+      <td style="color:var(--muted)">${e.position}</td>
+      <td>${fmtPeriod(e.period)}</td>
+      <td class="num">${fmt(e.salary)}</td>
+      <td class="num" style="color:#dc2626">${fmt(c.opv)}</td>
+      <td class="num" style="color:#dc2626">${fmt(c.vosms)}</td>
+      <td class="num" style="color:var(--muted)">${fmt(MRP + (e.resident ? 0 : 0) + c.opv + c.vosms + (e.benefit ? BENEFIT_DEDUCTION : 0))}</td>
+      <td class="num" style="color:#dc2626">${fmt(c.ipn)}</td>
+      <td class="num" style="color:var(--success);font-weight:700">${fmt(c.net)}</td>
+      <td class="num" style="color:#9333ea">${fmt(c.so)}</td>
+      <td class="num" style="color:#9333ea">${fmt(c.sn)}</td>
+      <td class="num" style="color:#9333ea">${fmt(c.osmsEmp)}</td>
+      <td class="num" style="font-weight:600">${fmt(c.totalEmployerCost)}</td>
+      <td>
+        <button class="icon-btn" title="Редактировать" onclick="editEmployee(${e.id})">✏️</button>
+        <button class="icon-btn" title="Удалить" onclick="deleteEmployee(${e.id})">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  tfoot.innerHTML = `<tr class="totals-row">
+    <td colspan="4" style="padding:10px 12px;font-weight:700">ИТОГО</td>
+    <td class="num">${fmt(totals.gross)}</td>
+    <td class="num" style="color:#dc2626">${fmt(totals.opv)}</td>
+    <td class="num" style="color:#dc2626">${fmt(totals.vosms)}</td>
+    <td class="num"></td>
+    <td class="num" style="color:#dc2626">${fmt(totals.ipn)}</td>
+    <td class="num" style="color:var(--success);font-weight:700">${fmt(totals.net)}</td>
+    <td class="num" style="color:#9333ea">${fmt(totals.so)}</td>
+    <td class="num" style="color:#9333ea">${fmt(totals.sn)}</td>
+    <td class="num" style="color:#9333ea">${fmt(totals.osmsEmp)}</td>
+    <td class="num" style="font-weight:700">${fmt(totals.totalEmployerCost)}</td>
+    <td></td>
+  </tr>`;
+
+  updateSummary(totals);
+}
+
+function updateSummary(t) {
+  document.getElementById('sc-count').textContent = employees.length;
+  document.getElementById('sc-gross').textContent = t.gross ? fmt(t.gross) : '0 ₸';
+  document.getElementById('sc-net').textContent   = t.net   ? fmt(t.net)   : '0 ₸';
+  const totalTax = (t.opv||0) + (t.vosms||0) + (t.ipn||0) + (t.so||0) + (t.sn||0) + (t.osmsEmp||0);
+  document.getElementById('sc-taxes').textContent = totalTax ? fmt(totalTax) : '0 ₸';
+}
+
+// ─── CRUD ────────────────────────────────────────────────────────────────────
+function addOrUpdate() {
+  const name     = document.getElementById('f-name').value.trim();
+  const position = document.getElementById('f-position').value.trim();
+  const salary   = parseFloat(document.getElementById('f-salary').value);
+  const period   = document.getElementById('f-period').value;
+  const resident = document.getElementById('f-resident').value;
+  const benefit  = document.getElementById('f-benefit').value;
+
+  if (!name) { alert('Укажите ФИО сотрудника'); return; }
+  if (!salary || salary <= 0) { alert('Укажите корректный оклад'); return; }
+
+  if (editId !== null) {
+    const idx = employees.findIndex(e => e.id === editId);
+    if (idx !== -1) employees[idx] = { ...employees[idx], name, position, salary, period, resident, benefit };
+    editId = null;
+    document.getElementById('form-title').textContent = '➕ Добавить сотрудника';
+  } else {
+    employees.push({ id: Date.now(), name, position, salary, period, resident, benefit });
+  }
+
+  clearForm();
+  save();
+  render();
+}
+
+function editEmployee(id) {
+  const e = employees.find(x => x.id === id);
+  if (!e) return;
+  editId = id;
+  document.getElementById('f-name').value     = e.name;
+  document.getElementById('f-position').value = e.position;
+  document.getElementById('f-salary').value   = e.salary;
+  document.getElementById('f-period').value   = e.period;
+  document.getElementById('f-resident').value = e.resident;
+  document.getElementById('f-benefit').value  = e.benefit;
+  document.getElementById('form-title').textContent = '✏️ Редактировать сотрудника';
+  document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteEmployee(id) {
+  if (!confirm('Удалить запись?')) return;
+  employees = employees.filter(e => e.id !== id);
+  if (editId === id) cancelEdit();
+  save();
+  render();
+}
+
+function cancelEdit() {
+  editId = null;
+  clearForm();
+  document.getElementById('form-title').textContent = '➕ Добавить сотрудника';
+}
+
+function clearForm() {
+  ['f-name','f-position','f-salary'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-period').value   = '2024-06';
+  document.getElementById('f-resident').value = '1';
+  document.getElementById('f-benefit').value  = '0';
+}
+
+// ─── localStorage ────────────────────────────────────────────────────────────
+function save() {
+  localStorage.setItem('salary_calc_rk', JSON.stringify(employees));
+}
+
+function load() {
+  try {
+    const d = localStorage.getItem('salary_calc_rk');
+    if (d) employees = JSON.parse(d);
+  } catch(e) { employees = []; }
+}
+
+function resetData() {
+  if (!confirm('Сбросить все данные? Это действие нельзя отменить.')) return;
+  employees = [];
+  localStorage.removeItem('salary_calc_rk');
+  render();
+}
+
+// ─── Экспорт в Excel (CSV → .xls) ───────────────────────────────────────────
+function exportExcel() {
+  const rows = [
+    ['№','ФИО','Должность','Период','Оклад (брутто)','ОПВ 10%','ВОСМС 2%','Вычет ИПН','ИПН 10%','На руки (нетто)','СО 3.5%','СН','ОСМС р-ль 3%','Расход работодателя']
+  ];
+
+  employees.forEach((e, i) => {
+    const c = calc(e.salary, e.resident, e.benefit);
+    const ded = MRP + c.opv + c.vosms + (e.benefit ? BENEFIT_DEDUCTION : 0);
+    rows.push([
+      i+1, e.name, e.position, fmtPeriod(e.period),
+      Math.round(e.salary), Math.round(c.opv), Math.round(c.vosms),
+      Math.round(ded), Math.round(c.ipn), Math.round(c.net),
+      Math.round(c.so), Math.round(c.sn), Math.round(c.osmsEmp),
+      Math.round(c.totalEmployerCost)
+    ]);
+  });
+
+  // Итоговая строка
+  if (employees.length > 0) {
+    let t = { salary:0, opv:0, vosms:0, ipn:0, net:0, so:0, sn:0, osmsEmp:0, totalEmployerCost:0 };
+    employees.forEach(e => {
+      const c = calc(e.salary, e.resident, e.benefit);
+      t.salary += e.salary; t.opv += c.opv; t.vosms += c.vosms;
+      t.ipn += c.ipn; t.net += c.net; t.so += c.so; t.sn += c.sn;
+      t.osmsEmp += c.osmsEmp; t.totalEmployerCost += c.totalEmployerCost;
+    });
+    rows.push(['','ИТОГО','','',
+      Math.round(t.salary),Math.round(t.opv),Math.round(t.vosms),'',
+      Math.round(t.ipn),Math.round(t.net),Math.round(t.so),Math.round(t.sn),
+      Math.round(t.osmsEmp),Math.round(t.totalEmployerCost)
+    ]);
+  }
+
+  // BOM + CSV
+  const bom = '﻿';
+  const csv = bom + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'Зарплата_' + new Date().toLocaleDateString('ru-RU').replace(/\./g,'-') + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── Демо-данные ─────────────────────────────────────────────────────────────
+function loadDemo() {
+  employees = [
+    { id:1, name:'Сейткали Айгерим Маратовна', position:'Главный бухгалтер',  salary:350000, period:'2024-06', resident:'1', benefit:'0' },
+    { id:2, name:'Ахметов Болат Серикович',    position:'Финансовый аналитик', salary:280000, period:'2024-06', resident:'1', benefit:'0' },
+    { id:3, name:'Ким Ольга Юрьевна',          position:'Бухгалтер',          salary:180000, period:'2024-06', resident:'1', benefit:'1' },
+    { id:4, name:'Джаксыбеков Нурлан',         position:'Менеджер',           salary:220000, period:'2024-06', resident:'1', benefit:'0' },
+    { id:5, name:'Петров Андрей Сергеевич',    position:'Системный аналитик', salary:400000, period:'2024-06', resident:'0', benefit:'0' },
+  ];
+  save();
+  render();
+}
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+load();
+if (employees.length === 0) loadDemo();
+else render();
+</script>
+</body>
+</html>
